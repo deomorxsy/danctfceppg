@@ -3,7 +3,7 @@
 volumes:
   pandoc_bin: {}
   pandoc_lib: {}
-  xelatex:    {}
+  xelatex_build:    {}
   context_lua:    {}
   pure_hlg:   {}
 
@@ -30,14 +30,14 @@ services:
     entrypoint: ["run", "--allow-net", "/app/main.ts"]
     # command: |
     #   echo hmm
-  xelatex:
+  xelatex_build:
     environment:
       - git_hash
     build:
       context: "./deploy/xelatex"
       dockerfile: "./Dockerfile"
       tags:
-        - "localhost:5000/xelatex:latest"
+        - "localhost:5000/xelatex_build:latest"
     entrypoint: ["run", "--allow-net", "/app/main.ts"]
     # command: |
     #   echo hmm
