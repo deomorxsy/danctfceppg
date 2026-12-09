@@ -13,6 +13,9 @@ IN_DIR="./typeset/"
 STYLES_DIR="./typeset/pdfassets/styles"
 STYLE="riceamasters"
 
+# ====================================
+# helper routines
+
 function_scope_cleaner() {
 
     # unsets FUNCTION_SCOPE
@@ -78,6 +81,30 @@ clean() {
 
 }
 
+# ====================================
+# core routines
+
+install_deps() {
+# Install the basic required dependencies to run tex/xelatex
+apk upgrade --no-cache &&
+    apk update && \
+
+(
+cat <<HMM
+http://dl-cdn.alpinelinux.org/alpine/edge/main
+http://dl-cdn.alpinelinux.org/alpine/edge/community
+http://dl-cdn.alpinelinux.org/alpine/edge/testing
+HMM
+) > /etc/apk/repositories && \
+
+apk add --no-cache \
+    texlive  \
+    icu-data-full  \
+    texlive-dvi  \
+    texmf-dist-fontsrecommended \
+    texlive-xetex
+
+}
 
 ### ALWAYS_IDEMPOTENT
 create_dirs() {
@@ -249,14 +276,16 @@ fi
 
 if ! [ -z "${MODE}" ] &&
     [ "${MODE}" = "clean" ] ||
-    [ "${MODE}" = "xelatex_version" ] ||
-    [ "${MODE}" = "xelatex_pdf" ] ||
+    [ "${MODE}" = "xelatex-version" ] ||
+    [ "${MODE}" = "xelatex-pdf" ] ||
+    [ "${MODE}" = "install-deps" ] ||
     [ "${MODE}" = "help" ] ||
     [ "${MODE}" = "version" ]; then
     case "${MODE}" in
     "clean") clean ;;
-    "xelatex_version") xelatex_version ;;
-    "xelatex_pdf") xelatex_pdf ;;
+    "xelatex-version") xelatex_version ;;
+    "xelatex-pdf") xelatex_pdf ;;
+    "install-deps") install_deps;;
     *)
         echo "Invalid option. Please specify one of: clean, xelatex_pdf"
         print_usage
