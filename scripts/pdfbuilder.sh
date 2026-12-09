@@ -148,6 +148,44 @@ xelatex_version() {
 
 }
 
+# in-between build artifact function,
+# used by the [xelatex_pdf] function below
+douga_artifact() {
+
+TEXFILE_TO_INGEST="./typeset/danctfceppg-modelo.tex"
+IN_BETWEEN_BUILD_ART="./artifacts/buildaxela.sh"
+DOUGA_OUTPUT_DIRECTORY="./typeset/aux/"
+
+xelatex \
+    -interaction=nonstopmode \
+    -file-line-error \
+    -shell-escape \
+    -recorder \
+    -output-directory="${DOUGA_OUTPUT_DIRECTORY}" \
+    "${TEXFILE_TO_INGEST}"
+
+# (
+# cat <<-EOF
+#
+# #!/bin/sh
+#
+# xelatex \
+#     -interaction=nonstopmode \
+#     -file-line-error \
+#     -shell-escape \
+#     -recorder \
+#     -output-directory="${DOUGA_OUTPUT_DIRECTORY}" \
+#     "${TEXFILE_TO_INGEST}"
+#
+# EOF
+# ) | tee ${IN_BETWEEN_BUILD_ART} && \
+#     chmod +x "${IN_BETWEEN_BUILD_ART}"
+
+echo
+
+}
+
+
 xelatex_pdf() {
     TEXFILE_TO_INGEST="./typeset/danctfceppg-modelo.tex"
     IN_BETWEEN_BUILD_ART="./artifacts/buildaxela.sh"
@@ -158,42 +196,47 @@ xelatex_pdf() {
 
     # Create ./typeset/output, ./typeset/aux, ./typeset/svg directories
     if ! create_dirs; then
-        echo "|> [Error]: It was not possible to create directories before compiling. Exiting now..."
+        echo
+        echo "|> [ERROR]: It was not possible to run the function [create_dirs] to create directories before compiling. Exiting now..."
         return 1
     fi
     echo "|> [PASS]: successfully created directories before compiling. Proceeding..."
 
     # Print xelatex version
     if ! xelatex_version; then
-        echo "|> [ERROR]: it was not possible to print xelatex version. Exiting now..."
+        echo
+        echo "|> [ERROR]: it was not possible to run the function [xelatex_version] and print xelatex version. Exiting now..."
         return 1
     fi
     echo "|> [PASS]: successfully printed xelatex version. Proceeding..."
 
     # Create the in-between file
     mkdir -p "./artifacts"
-    if ! (
-        (
-    cat <<EOF
 
-    #!/bin/sh
 
-    xelatex -interaction=nostopmode -file-line-error -shell-escape -recorder -output-directory="aux"  "${TEXFILE_TO_INGEST}")
+    ### # create the in-between build artifact
+    ### if ! douga_artifact; then
+    ###     echo "|> [ERROR]: It was not possible to create [IN_BETWEEN_BUILD_ART=${IN_BETWEEN_BUILD_ART}]. Exiting now..."
+    ###     return 1
+    ###     fi
+    ### echo "|> [PASS]: successfully created [IN_BETWEEN_BUILD_ART=${IN_BETWEEN_BUILD_ART}]. Proceeding..."
+    ### echo
 
-EOF
-) | tee ${IN_BETWEEN_BUILD_ART}); then
-    echo "|> [Error]: It was not possible to create [${IN_BETWEEN_BUILD_ART}]. Exiting now..."
-    return 1
-    fi
-    echo "|> [PASS]: successfully created [${IN_BETWEEN_BUILD_ART}]. Proceeding..."
-    echo
+    ### # Run in-between file
+    ### if ! /bin/sh -c "${IN_BETWEEN_BUILD_ART}" ; then
+    ###     echo "|> [ERROR]: It was not possible to run in-between file [IN_BETWEEN_BUILD_ART=${IN_BETWEEN_BUILD_ART}] and compile .tex files using xelatex. Exiting now..."
+    ###     return 1
+    ### fi
+    ### echo "|> [PASS]: there were no errors raised by the xelatex compiler. Proceeding..."
 
-    # Run in-between file
-    if ! /bin/sh -c ${IN_BETWEEN_BUILD_ART} ; then
-        echo "|> [Error]: It was not possible to compile .tex files using xelatex. Exiting now..."
+
+    # create the in-between build artifact
+    if ! douga_artifact; then
+        echo "|> [ERROR]: it was not possible to run xelatex nonstop mode. . Exiting now..."
         return 1
-    fi
-    echo "|> [PASS]: there were no errors raised by the xelatex compiler. Proceeding..."
+        fi
+    echo "|> [PASS]: successfully ran xelatex nonstop mode. Proceeding..."
+    echo
 
     # Check if file was succesffully generated
     if ! ls -allhtr "${TEXFILE_TO_INGEST}"; then
@@ -204,13 +247,18 @@ EOF
 
 
     # Cleans up the function scope for Function [pretty-printer]
-    function_scope_cleaner
+    if ! function_scope_cleaner; then
+        echo "[ERROR]: function call to [function_scope_cleaner] has failed. Requester: [xelatex_pdf] function. Exiting now..."
+        return 1
+    fi
+    echo "[PASS]: successfully ran [function_scope_cleaner]. Requester: [xelatex_pdf] function. Proceeding..."
 
 }
 
 pandoc_clipdf() {
     # Define function scope for Function [pretty-printer]
     FUNCTION_SCOPE="XELATEX_PDF"
+    PANDOC_VERSION_ART_FILE="./artifacts/pandoc-version.txt"
     pretty_printer
 
     if ! (
@@ -218,20 +266,20 @@ pandoc_clipdf() {
         | head -1 \
         | cut -d ' ' -f2 \
         | cut -d '.' -f1 \
-        > ./artifacts/pandoc-version.txt
+        > "${PANDOC_VERSION_ART_FILE}"
     ); then
     echo "|> [ERROR]: could not print pandoc version. Exiting now..."
     return 1
     fi
 
-    if ! ls -allhtr ./artifacts/pandoc-version.txt; then
-        echo "|> [ERROR]: file [./artifacts/pandoc-version.txt] does not exist. Exiting now..."
+    if ! ls -allhtr "${PANDOC_VERSION_ART_FILE}"; then
+        echo "|> [ERROR]: file ["${PANDOC_VERSION_ART_FILE}"] does not exist. Exiting now..."
         return 1
     fi
-    echo "|> [PASS]: successfully found the file [./artifacts/pandoc-version.txt]. Proceeding..."
-    PANDOC_VERSION=$(cat ./artifacts/pandoc-version.txt)
+    echo "|> [PASS]: successfully found the file ["${PANDOC_VERSION_ART_FILE}"]. Proceeding..."
+    PANDOC_VERSION=$(cat "${PANDOC_VERSION_ART_FILE}")
 
-    rm ./artifacts/pandoc-version.txt
+    rm "${PANDOC_VERSION_ART_FILE}"
 
     if [ "${PANDOC_VERSION}" -eq "2" ]; then
         SMART=-smart;
@@ -240,7 +288,11 @@ pandoc_clipdf() {
     fi
 
     # Cleans up the function scope for Function [pretty-printer]
-    function_scope_cleaner
+    if ! function_scope_cleaner; then
+        echo "[ERROR]: function call to [function_scope_cleaner] has failed. Requester: [pandoc_clipdf] function. Exiting now..."
+        return 1
+    fi
+    echo "[PASS]: successfully ran [function_scope_cleaner]. Requester: [pandoc_clipdf] function. Proceeding..."
 
 }
 
@@ -248,14 +300,18 @@ print_usage() {
     cat <<-END >&2
 USAGE: pdfbuilder.sh [-options]
                 - clean
-                - xelatex_pdf
+                - xelatex-version
+                - xelatex-pdf
+                - install-deps
                 - version
                 - help
 eg,
-MODE="clean"        . ./scripts/pdfbuilder.sh   # clean intermediate compiler files
-MODE="xelatex_pdf"  . ./scripts/pdfbuilder.sh   # compile the .tex project with xelatex and create a pdf.
-MODE="version"      . ./scripts/pdfbuilder.sh   # shows script version
-MODE="help"         . ./scripts/pdfbuilder.sh   # shows this help message
+MODE="clean"            . ./scripts/pdfbuilder.sh   # clean intermediate compiler files
+MODE="xelatex-version"  . ./scripts/pdfbuilder.sh   # shows current xelatex version
+MODE="xelatex-pdf"      . ./scripts/pdfbuilder.sh   # compile the .tex project with xelatex and create a pdf.
+MDOE="install-deps"     . ./scirpts/pdfbuilder.sh   # function helper to install dependencies on the containerfile
+MODE="version"          . ./scripts/pdfbuilder.sh   # shows script version
+MODE="help"             . ./scripts/pdfbuilder.sh   # shows this help message
 
 See the man page and example file for more info.
 
@@ -287,7 +343,8 @@ if ! [ -z "${MODE}" ] &&
     "xelatex-pdf") xelatex_pdf ;;
     "install-deps") install_deps;;
     *)
-        echo "Invalid option. Please specify one of: clean, xelatex_pdf"
+        echo
+        echo "[ERROR]: Invalid option. Please specify one of: install-deps, xelatex-pdf, xelatex-version, clean"
         print_usage
         ;;
     esac
@@ -297,7 +354,8 @@ elif [ "${MODE}" = "help" ] || [ "${MODE}" = "-h" ] || [ "${MODE}" = "--help" ];
 elif [ "${MODE}" = "version" ] || [ "${MODE}" = "-v" ] || [ "${MODE}" = "--version" ]; then
     printf "\n|> Version: pdfbuilder 1.0.0"
 else
-    echo "Invalid option. Please specify one of: clean, xelatex_pdf"
-    print_usage
+    echo "function not found. NOTHING TO BE DONE."
+    # echo "[ERROR]: Invalid option. Please specify one of: install-deps, xelatex-pdf, xelatex-version, clean"
+    # print_usage
 fi
 
