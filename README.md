@@ -2,7 +2,11 @@
 
 > danctfceppg: "Deo's Absurd Notes Custom Template For Engenharia da Computação PPG".
 
-This is a rice leveraging victormelo's work on [PPGEC-abnTeX2](https://github.com/victormelo/ppgec-abntex2) PPGEC/UPE template, based on Lauro César Araújo's [abnTeX2](http://www.abntex.net.br/) (which, in turn, is based on the [memoir package](https://ctan.org/pkg/memoir)) for masters dissertations, focusing on PL research.
+This is a rice of a LaTeX template for i
+masters dissertations at UPE, focusing on PL Research.
+It leverages previous work from victormelo's [PPGEC-abnTeX2](https://github.com/victormelo/ppgec-abntex2) PPGEC/UPE template,
+based on Lauro César Araújo's [abnTeX2](http://www.abntex.net.br/)
+(which, in turn, was based on the [memoir package](https://ctan.org/pkg/memoir)).
 
 
 The taipacat package was based on features gathered at the .TEX source
