@@ -48,7 +48,7 @@ pdf: init
 	set -x
 	#xelatex -no-pdf -interaction=nostopmode -file-line-error -shell-escape -recorder -output-directory="aux"  "./typeset/danctfceppg-modelo.tex"
 	# xelatex -interaction=nostopmode -file-line-error -shell-escape -recorder -output-directory="$(AUX_DIR)"  "./typeset/danctfceppg-modelo.tex"
-	MODE="xelatex_pdf" PDFBUILDER_VERBOSE="1" . "./scripts/pdfbuilder.sh"
+	MODE="xelatex-pdf" PDFBUILDER_VERBOSE="1" . "./scripts/pdfbuilder.sh"
 
 trace_pdf: init
 	set -x
@@ -79,7 +79,7 @@ html: init
 			--metadata pagetitle=$$FILE_NAME;\
 	done
 
-init: dir xelatex_version
+init: dir MK_XELATEX_VERSION
 
 # create ./output, ./aux, ./svg directories
 dir:
@@ -88,11 +88,11 @@ dir:
 	mkdir -p $(SVG_DIR)
 
 
-xelatex_version:
-	MODE="xelatex_version" PDFBUILDER_VERBOSE="1" . "./scripts/pdfbuilder.sh"
+MK_XELATEX_VERSION:
+	MODE="xelatex-version" PDFBUILDER_VERBOSE="1" . "./scripts/pdfbuilder.sh"
 	#xelatex -v
 
-pandoc_version:
+MK_PANDOC_VERSION:
 	PANDOC_VERSION=`pandoc --version | head -1 | cut -d' ' -f2 | cut -d'.' -f1`; \
 	if [ "$$PANDOC_VERSION" -eq "2" ]; then \
 		SMART=-smart; \
