@@ -47,7 +47,8 @@ $(SVG_DIR):
 pdf: init
 	set -x
 	#xelatex -no-pdf -interaction=nostopmode -file-line-error -shell-escape -recorder -output-directory="aux"  "./typeset/danctfceppg-modelo.tex"
-	xelatex -interaction=nostopmode -file-line-error -shell-escape -recorder -output-directory="$(AUX_DIR)"  "./typeset/danctfceppg-modelo.tex"
+	# xelatex -interaction=nostopmode -file-line-error -shell-escape -recorder -output-directory="$(AUX_DIR)"  "./typeset/danctfceppg-modelo.tex"
+	MODE="xelatex_pdf" PDFBUILDER_VERBOSE="1" . "./scripts/pdfbuilder.sh"
 
 trace_pdf: init
 	set -x
@@ -88,7 +89,7 @@ dir:
 
 
 xelatex_version:
-	MODE="xelatex_version" PDFBUILDER_VERBOSE="1" . ./scripts/pdfbuilder.sh
+	MODE="xelatex_version" PDFBUILDER_VERBOSE="1" . "./scripts/pdfbuilder.sh"
 	#xelatex -v
 
 pandoc_version:
