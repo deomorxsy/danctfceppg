@@ -118,13 +118,109 @@
 
 
 
+% ==========================
+% Define commands for Category Theory diagrams
+% at ./taipacat/cats.tex
+
+
+% category theory diagrams
+\usepackage[all]{xy}
+\usepackage{tikz}
+
+% latex specific
+\usepackage[utf8]{inputenc}
+
+% pages and to include svg
+\usepackage{pdfpages}
+\usepackage[inkscapelatex=false]{svg}
+
+% ===========================
+% Define interop with agda and luatex
+%
+% if using xelatex or luatex with lagda
+\usepackage{fontspec}
+\defaultfontfeatures[\rmfamily]{}
+\setmainfont{Latin Modern Roman}
+
+% agda/lagda unicode chars that combines with vim's fixtures
+\usepackage{newunicodechar}
+\newunicodechar{λ}{\ensuremath{\mathnormal\lambda}}
+\newunicodechar{←}{\ensuremath{\mathnormal\from}}
+\newunicodechar{→}{\ensuremath{\mathnormal\to}}
+\newunicodechar{∀}{\ensuremath{\mathnormal\forall}}
+\newunicodechar{λ}{\ensuremath{\mathnormal\lambdabs}}
+\newunicodechar{Σ}{\ensuremath{\mathnormal\depsum}}
+\newunicodechar{Π}{\ensuremath{\mathnormal\deprod}}
+\newunicodechar{∃}{\ensuremath{\mathnormal\llexistquant}}
+\newunicodechar{≡}{\ensuremath{\mathnormal\bidimp}}
+
+
+
+% ==========================
+% Define commands to span code highlighting
+% across many pages
+
+% code %
+\usepackage{listings}
+
+\usepackage[table,xcdraw]{xcolor}
+% minted deps for syntax highlighting, paging, etc
+\usepackage[svgnames]{xcolor}
+\usepackage{newfloat}
+\usepackage{minted}
+
+% tcb packages to span code over more pages
+%\tcbuselibrary{listings, minted, skins}
+%\usepackage{xcolor}
+\usepackage{tcolorbox}
+\tcbuselibrary{listings, minted, skins, breakable}
+\tcbset{listing engine=minted}
+
+\renewcommand{\theFancyVerbLine}{\textcolor[rgb]{0.53, 0.66, 0.42}{\scriptsize\arabic
+        {FancyVerbLine}}}
+
+\definecolor{shellfg}{rgb}{0.53, 0.66, 0.42}
+\renewcommand{\FancyVerbFormatText}[1]{\textcolor{shellfg}{#1}}
+
+\newtcblisting{cheaders}{%
+    breakable,
+    listing only, minted language=c,
+    minted style=nord, colback=zenburnbg, enhanced,frame hidden,
+    minted options={fontsize=\scriptsize, tabsize=2, breaklines, autogobble,
+    linenos, numbersep=5pt,fontsize=\small,
+    firstnumber=last}, % added <<<<<<<<<<<<<<<<<<<<<<
+    overlay={%
+        \begin{tcbclipinterior}
+            \fill[zenburnbg](frame.south west)rectangle([xshift=5mm]frame.north west);
+        \end{tcbclipinterior}
+        }
+}
+
+\newtcblisting{shelllst}{%
+    breakable,
+    listing only, minted language=bash,
+    minted style=nord, colback=zenburnbg, enhanced,frame hidden,
+    minted options={fontsize=\scriptsize, tabsize=2, breaklines, autogobble,
+    linenos, numbersep=5pt,fontsize=\small,
+    firstnumber=last}, % added <<<<<<<<<<<<<<<<<<<<<<
+    overlay={%
+        \begin{tcbclipinterior}
+            \fill[zenburnbg](frame.south west)rectangle([xshift=5mm]frame.north west);
+        \end{tcbclipinterior}
+        }
+}
+
+
+
+
 %\usepackage{amssymb}
 \usepackage{accents}
 \usepackage{newpxtext}
 % \usepackage[varg,bigdelims]{newpxmath}
 \usepackage{eucal}
 \usepackage[usenames,dvipsnames]{xcolor}
-\usepackage{tikz}
+% todo: move tikz to the category theory section, alongside [xy]
+% \usepackage{tikz}
 \usepackage[siunitx]{circuitikz}
 \usepackage{graphicx}
 \usepackage{outline}
