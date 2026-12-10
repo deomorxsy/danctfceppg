@@ -50,6 +50,10 @@ pdf: init
 	# xelatex -interaction=nostopmode -file-line-error -shell-escape -recorder -output-directory="$(AUX_DIR)"  "./typeset/danctfceppg-modelo.tex"
 	MODE="xelatex-pdf" PDFBUILDER_VERBOSE="1" . "./scripts/pdfbuilder.sh"
 
+MK_CONTEXT_PDF: init
+	MODE="context-pdf" PDFBUILDER_VERBOSE="1" . "./scripts/pdfbuilder.sh"
+
+
 trace_pdf: init
 	set -x
 	strace -f xelatex -no-pdf -interaction=nostopmode -file-line-error -shell-escape -recorder -output-directory="aux"  "./typeset/danctfceppg-modelo.tex"
