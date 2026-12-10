@@ -84,7 +84,7 @@ clean() {
 # ====================================
 # core routines
 
-install_deps() {
+install_deps_xelatex() {
 # Install the basic required dependencies to run tex/xelatex
 apk upgrade --no-cache &&
     apk update && \
@@ -341,7 +341,8 @@ if ! [ -z "${MODE}" ] &&
     "clean") clean ;;
     "xelatex-version") xelatex_version ;;
     "xelatex-pdf") xelatex_pdf ;;
-    "install-deps") install_deps;;
+    "install-deps-xelatex") install_deps_xelatex;;
+    "install-deps-context") install_deps_context;;
     *)
         echo
         echo "[ERROR]: Invalid option. Please specify one of: install-deps, xelatex-pdf, xelatex-version, clean"
