@@ -1,0 +1,213 @@
+
+% agda/lagda specific
+\usepackage{agda}
+
+
+% ===========================
+% Define commands for Type Theory Inference Rules
+% at ./taipacat/types.tex
+\def\OPTIONConf{1}%
+\usepackage{./typeset/taipacat/jdunfield-llproof}
+\usepackage{./typeset/taipacat/jdunfield-rulelinks}
+\newcommand{\macroname}[1]{\texttt{\Backslash}\textvtt{#1}}
+\newcommand{\unitty}{\tyname{1}}
+\newcommand{\rulename}[1]{\textsf{#1}}
+\newcommand{\elabtyperulename}[1]{\rulename{\textcolor{dDigPurple}{E#1}}}
+\newrulecommand{EVar}{\elabtyperulename{var}}
+
+
+
+% ==========================
+% Define commands for Category Theory diagrams
+% at ./taipacat/cats.tex
+\usepackage[all]{xy}
+\usepackage{tikz}
+
+
+% if using xelatex or luatex with lagda
+\usepackage{fontspec}
+\defaultfontfeatures[\rmfamily]{}
+\setmainfont{Latin Modern Roman}
+
+% agda/lagda unicode chars that combines with vim's fixtures
+\usepackage{newunicodechar}
+\newunicodechar{λ}{\ensuremath{\mathnormal\lambda}}
+\newunicodechar{←}{\ensuremath{\mathnormal\from}}
+\newunicodechar{→}{\ensuremath{\mathnormal\to}}
+\newunicodechar{∀}{\ensuremath{\mathnormal\forall}}
+\newunicodechar{λ}{\ensuremath{\mathnormal\lambdabs}}
+\newunicodechar{Σ}{\ensuremath{\mathnormal\depsum}}
+\newunicodechar{Π}{\ensuremath{\mathnormal\deprod}}
+\newunicodechar{∃}{\ensuremath{\mathnormal\llexistquant}}
+\newunicodechar{≡}{\ensuremath{\mathnormal\bidimp}}
+
+
+% latex specific
+\usepackage[utf8]{inputenc}
+
+% pages and to include svg
+\usepackage{pdfpages}
+\usepackage[inkscapelatex=false]{svg}
+
+
+% code %
+\usepackage{listings}
+
+\usepackage[table,xcdraw]{xcolor}
+% minted deps for syntax highlighting, paging, etc
+\usepackage[svgnames]{xcolor}
+\usepackage{newfloat}
+\usepackage{minted}
+
+% tcb packages to span code over more pages
+%\tcbuselibrary{listings, minted, skins}
+%\usepackage{xcolor}
+\usepackage{tcolorbox}
+\tcbuselibrary{listings, minted, skins, breakable}
+\tcbset{listing engine=minted}
+
+\renewcommand{\theFancyVerbLine}{\textcolor[rgb]{0.53, 0.66, 0.42}{\scriptsize\arabic
+        {FancyVerbLine}}}
+
+\definecolor{shellfg}{rgb}{0.53, 0.66, 0.42}
+\renewcommand{\FancyVerbFormatText}[1]{\textcolor{shellfg}{#1}}
+
+\newtcblisting{cheaders}{%
+    breakable,
+    listing only, minted language=c,
+    minted style=nord, colback=zenburnbg, enhanced,frame hidden,
+    minted options={fontsize=\scriptsize, tabsize=2, breaklines, autogobble,
+    linenos, numbersep=5pt,fontsize=\small,
+    firstnumber=last}, % added <<<<<<<<<<<<<<<<<<<<<<
+    overlay={%
+        \begin{tcbclipinterior}
+            \fill[zenburnbg](frame.south west)rectangle([xshift=5mm]frame.north west);
+        \end{tcbclipinterior}
+        }
+    }
+
+\newtcblisting{shelllst}{%
+    breakable,
+    listing only, minted language=bash,
+    minted style=nord, colback=zenburnbg, enhanced,frame hidden,
+    minted options={fontsize=\scriptsize, tabsize=2, breaklines, autogobble,
+    linenos, numbersep=5pt,fontsize=\small,
+    firstnumber=last}, % added <<<<<<<<<<<<<<<<<<<<<<
+    overlay={%
+        \begin{tcbclipinterior}
+            \fill[zenburnbg](frame.south west)rectangle([xshift=5mm]frame.north west);
+        \end{tcbclipinterior}
+        }
+    }
+
+
+%
+% index :)
+\makeindex
+
+
+\newtheorem{deff}{Definição}[section]
+\numberwithin{equation}{chapter}
+
+\theoremstyle{plain}
+
+%
+% =======================
+% bibliography management
+% =======================
+%
+% alphabetic order (managed by natbib)
+% MAIN/DEFAULT:
+% \bibliographystyle{plainnat}
+%
+%% \bibliographystyle{unsrtnat}
+\bibliographystyle{apalike}
+%% \bibliographystyle{abbrvnat}
+%% \bibliographystyle{humannat}
+%% \bibliographystyle{apa}
+
+
+\newcommand*{\captionsource}[3]{%
+    \caption{\label{#1}#2.}
+    \vspace{-0.3cm}
+    \caption*{Fonte: #3.}
+}
+
+\documentclass{article}
+\usepackage[references]{agda}
+
+\title{a beamer test}
+\author{deomorxsy}
+
+\begin{document}
+
+\maketitle
+\begin{frame}
+\frametitle{Roadmap}
+
+\begin{itemize}
+\item hmm
+\item dois
+\item treus
+\item qato
+\end{itemize}
+
+
+Here we postulate \AgdaRef{apa}.
+%
+\begin{code}
+  postulate apa : Set
+\end{code}
+
+
+Testing graphical theory of monads's map of adjunctions
+
+also helped by this article from
+mathoverflow \url{https://mathoverflow.net/questions/188687/map-of-adjunctions}.
+It features this block of code:
+
+$
+\require{AMScd}
+\begin{CD}
+\mathbb{A} @>{ G_! \dashv G}>> \mathbb{B}\\
+@VVK \dashv K^*V @VVH\dashv H^*V \\
+\mathbb{C} @>>{F_! \dashv F}> \mathbb{D}
+\end{CD}
+$
+
+% source: docs v2.6.1.1
+% https://agda.readthedocs.io/en/v2.6.1.1/tools/generating-latex.html
+
+\begin{code}[number=code:lemma]
+data ℕ : Set where
+  zero  : ℕ
+  suc   : ℕ → ℕ
+
+_+_ : ℕ → ℕ → ℕ
+zero   + n = n
+suc m  + n = suc (m + n)
+\end{code}
+%
+A consequence of Lemma~\ref{code:lemma} is that…
+
+\end{document}
+
+
+%\chapter*{Referências}
+%\chapter{Referências}
+\label{chapter:referencias}
+\addcontentsline{toc}{chapter}{Referências}
+
+% Cap. 7: Referências %
+%\pagebreak
+\def\bibname{Referências}
+
+
+% abaixo segue a chamada para o arquivo [.BIB]. Utilizei o programa JABREF para montar o arquivo com minhas referências.
+% \bibliography{dissertacao}
+\bibliography{tcc}
+
+% \input{./03_Pos_textuais/Apendice.tex} %
+
+
+%felipe% \printindex    %Removi o índice remissivo para a versão oficial do trabalho.
