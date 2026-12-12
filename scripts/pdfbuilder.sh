@@ -84,47 +84,44 @@ clean() {
 # ====================================
 # core routines
 
-install_deps_xelatex() {
-# Install the basic required dependencies to run tex/xelatex
-apk upgrade --no-cache &&
-    apk update && \
 
-(
-cat <<HMM
-http://dl-cdn.alpinelinux.org/alpine/edge/main
-http://dl-cdn.alpinelinux.org/alpine/edge/community
-http://dl-cdn.alpinelinux.org/alpine/edge/testing
-HMM
-) > /etc/apk/repositories && \
-
-apk add --no-cache \
-    texlive  \
-    icu-data-full  \
-    texlive-dvi  \
-    texmf-dist-fontsrecommended \
-    texlive-xetex
-
-}
 
 ### ALWAYS_IDEMPOTENT
-create_dirs() {
-    ## Create aux directory
-    if ! [ -d "./typeset/aux" ]; then
-        mkdir -p "./typeset/aux"
-    fi
-    echo "|> [./typeset/aux] directory created with success. Proceeding..."
+xelatex_create_dirs() {
+    if [ "${XELATEX_CDVAR}" -eq "SXO" ]; then
+        SLIDES_XELATEX_PATH="./typeset"
+        XEPATH="${SLIDES_XELATEX_PATH}"
+        export XEPATH
 
-    ## Create svg directory
-    if ! [ -d "./typeset/svg" ]; then
-        mkdir -p "./typeset/svg"
+    elif [ "${XELATEX_CDVAR}" -eq "UXO" ]; then
+        USUAL_XELATEX_PATH="./typeset/slides"
+        XEPATH="${USUAL_XELATEX_PATH}"
+        export XEPATH
     fi
-    echo "|> [./typeset/svg] directory created with success. Proceeding..."
 
-    ## Create output directory
-    if ! [ -d "./typeset/output" ]; then
-        mkdir -p "./typeset/output"
+
+    # if variable XEPATH is not empty,
+    # AND its path is found from the current directory
+    if [ -z "${XEPATH}" ] && [ -d "${XEPATH}" ]; then
+
+        ## Create aux directory
+        if ! [ -d "${XEPATH}/aux" ]; then
+            mkdir -p "${XEPATH}/aux"
+        fi
+        echo "|> [${XEPATH}/aux] directory created with success. Proceeding..."
+
+        ## Create svg directory
+        if ! [ -d "${XEPATH}/svg" ]; then
+            mkdir -p "${XEPATH}/svg"
+        fi
+        echo "|> [${XEPATH}/svg] directory created with success. Proceeding..."
+
+        ## Create output directory
+        if ! [ -d "${XEPATH}/output" ]; then
+            mkdir -p "${XEPATH}/output"
+        fi
+        echo "|> [${XEPATH}/output] directory created with success. Proceeding..."
     fi
-    echo "|> [./typeset/output] directory created with success. Proceeding..."
 }
 
 
@@ -186,6 +183,96 @@ echo
 }
 
 
+# ===========
+# slides with xelatex
+xelatex_slides_pdf() {
+
+    TEXFILE_TO_INGEST="./typeset/slides/presentation.tex"
+
+    # Define function scope for Function [pretty-printer]
+    FUNCTION_SCOPE="XELATEX_SLIDES_PDF"
+    pretty_printer
+
+    # Create ./typeset/output, ./typeset/aux, ./typeset/svg directories
+    if ! xelatex_create_dirs; then
+        echo
+        echo "|> [ERROR]: It was not possible to run the function [xelatex_create_dirs] to create directories before compiling. Exiting now..."
+        return 1
+    fi
+    echo "|> [PASS]: successfully created directories before compiling. Proceeding..."
+
+    # Print xelatex version
+    if ! xelatex_version; then
+        echo
+        echo "|> [ERROR]: it was not possible to run the function [xelatex_version] and print xelatex version. Exiting now..."
+        return 1
+    fi
+    echo "|> [PASS]: successfully printed xelatex version. Proceeding..."
+
+    # Create the in-between file
+    mkdir -p "./artifacts"
+
+    # create the in-between build artifact
+    if ! douga_artifact; then
+        echo "|> [ERROR]: it was not possible to run xelatex nonstop mode. . Exiting now..."
+        return 1
+        fi
+    echo "|> [PASS]: successfully ran xelatex nonstop mode. Proceeding..."
+    echo
+
+    TEXFILE_TO_INGEST="./typeset/danctfceppg-modelo.tex"
+    DOUGA_OUTPUT_DIRECTORY="./typeset/slides/aux/"
+
+xelatex \
+    -interaction=nonstopmode \
+    -file-line-error \
+    -shell-escape \
+    -recorder \
+    -output-directory="${DOUGA_OUTPUT_DIRECTORY}" \
+    "${TEXFILE_TO_INGEST}"
+
+    # Check if file was succesffully generated
+    if ! ls -allhtr "${TEXFILE_TO_INGEST}"; then
+        echo "|> [ERROR]: the file [TEXFILE_TO_INGEST=${TEXFILE_TO_INGEST}] was not found at the provided path. Exiting now..."
+        return 1
+    fi
+    echo "|> [PASS]: successfully compiled the .tex file and created a .PDF file with xelatex. Proceeding..."
+
+
+    # Cleans up the function scope for Function [pretty-printer]
+    if ! function_scope_cleaner; then
+        echo "[ERROR]: function call to [function_scope_cleaner] has failed. Requester: [xelatex_pdf] function. Exiting now..."
+        return 1
+    fi
+    echo "[PASS]: successfully ran [function_scope_cleaner]. Requester: [xelatex_pdf] function. Proceeding..."
+}
+
+
+# ===========
+# xelatex
+
+install_deps_xelatex() {
+# Install the basic required dependencies to run tex/xelatex
+apk upgrade --no-cache &&
+    apk update && \
+
+(
+cat <<HMM
+http://dl-cdn.alpinelinux.org/alpine/edge/main
+http://dl-cdn.alpinelinux.org/alpine/edge/community
+http://dl-cdn.alpinelinux.org/alpine/edge/testing
+HMM
+) > /etc/apk/repositories && \
+
+apk add --no-cache \
+    texlive  \
+    icu-data-full  \
+    texlive-dvi  \
+    texmf-dist-fontsrecommended \
+    texlive-xetex
+
+}
+
 xelatex_pdf() {
     TEXFILE_TO_INGEST="./typeset/danctfceppg-modelo.tex"
     IN_BETWEEN_BUILD_ART="./artifacts/buildaxela.sh"
@@ -195,7 +282,7 @@ xelatex_pdf() {
     pretty_printer
 
     # Create ./typeset/output, ./typeset/aux, ./typeset/svg directories
-    if ! create_dirs; then
+    if ! xelatex_create_dirs; then
         echo
         echo "|> [ERROR]: It was not possible to run the function [create_dirs] to create directories before compiling. Exiting now..."
         return 1
@@ -255,7 +342,22 @@ xelatex_pdf() {
 
 }
 
-pandoc_clipdf() {
+
+# ===========
+# context
+install_deps_context() {
+echo
+}
+context_pdf() {
+echo
+}
+
+# ===========
+# pandoc
+install_deps_pandoc() {
+echo
+
+pandoc_pdf() {
     # Define function scope for Function [pretty-printer]
     FUNCTION_SCOPE="XELATEX_PDF"
     PANDOC_VERSION_ART_FILE="./artifacts/pandoc-version.txt"
@@ -289,12 +391,26 @@ pandoc_clipdf() {
 
     # Cleans up the function scope for Function [pretty-printer]
     if ! function_scope_cleaner; then
-        echo "[ERROR]: function call to [function_scope_cleaner] has failed. Requester: [pandoc_clipdf] function. Exiting now..."
+        echo "[ERROR]: function call to [function_scope_cleaner] has failed. Requester: [pandoc_pdf] function. Exiting now..."
         return 1
     fi
-    echo "[PASS]: successfully ran [function_scope_cleaner]. Requester: [pandoc_clipdf] function. Proceeding..."
+    echo "[PASS]: successfully ran [function_scope_cleaner]. Requester: [pandoc_pdf] function. Proceeding..."
 
 }
+
+
+# ===========
+# agda
+install_deps_agda() {
+echo
+}
+
+agda_pdf() {
+echo
+}
+
+
+
 
 print_usage() {
     cat <<-END >&2
@@ -330,19 +446,35 @@ if ! [ -z "${PDFBUILDER_VERBOSE}" ] && [ "${PDFBUILDER_VERBOSE}" = "1" ]; then
     echo "|> [PASS]: the [PDFBUILDER_VERBOSE] pretty-printer variable was set with success. Proceeding..."
 fi
 
+
+
+
 if ! [ -z "${MODE}" ] &&
     [ "${MODE}" = "clean" ] ||
     [ "${MODE}" = "xelatex-version" ] ||
     [ "${MODE}" = "xelatex-pdf" ] ||
-    [ "${MODE}" = "install-deps" ] ||
+    [ "${MODE}" = "context-pdf" ] ||
+    [ "${MODE}" = "pandoc-pdf" ] ||
+    [ "${MODE}" = "agda-pdf" ] ||
+    [ "${MODE}" = "install-deps-xelatex" ] ||
+    [ "${MODE}" = "install-deps-context" ] ||
+    [ "${MODE}" = "install-deps-pandoc" ] ||
+    [ "${MODE}" = "install-deps-agda" ] ||
+    [ "${MODE}" = "xelatex-slides-pdf" ] ||
     [ "${MODE}" = "help" ] ||
     [ "${MODE}" = "version" ]; then
     case "${MODE}" in
     "clean") clean ;;
     "xelatex-version") xelatex_version ;;
     "xelatex-pdf") xelatex_pdf ;;
+    "context-pdf") context_pdf ;;
+    "pandoc-pdf") pandoc_pdf ;;
+    "agda-pdf") agda_pdf ;;
     "install-deps-xelatex") install_deps_xelatex;;
     "install-deps-context") install_deps_context;;
+    "install-deps-context") install_deps_pandoc;;
+    "install-deps-context") install_deps_agda;;
+    "xelatex-slides-pdf") xelatex_slides_pdf;;
     *)
         echo
         echo "[ERROR]: Invalid option. Please specify one of: install-deps, xelatex-pdf, xelatex-version, clean"
